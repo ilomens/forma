@@ -1,0 +1,115 @@
+/* ==========================================================================
+   footer.css — подвал с большой бабочкой
+   Подключить после feedback.css:  <link rel="stylesheet" href="footer.css">
+   ========================================================================== */
+
+.ft {
+  --ft-prev: #fff;                 /* цвет секции над подвалом (для волны) */
+  position: relative; isolation: isolate; overflow: hidden; text-align: center;
+  padding: calc(var(--sec, 96px) + 24px) var(--side, 40px) 0;
+  background:
+    radial-gradient(60% 46% at 50% 26%, hsla(var(--h), 100%, 94%, .95), transparent 72%),
+    linear-gradient(180deg, hsl(var(--h) 100% 93%) 0%, hsl(var(--h) 100% 89%) 55%, hsl(var(--h) 92% 82%) 100%);
+}
+:root[data-theme="dark"] .ft {
+  --ft-prev: #000000;
+  background:
+    radial-gradient(60% 46% at 50% 26%, hsla(var(--h), 80%, 52%, .28), transparent 72%),
+    linear-gradient(180deg, hsl(var(--h) 34% 14%) 0%, hsl(var(--h) 40% 16%) 60%, hsl(var(--h) 46% 21%) 100%);
+}
+
+/* волна на стыке с предыдущей секцией */
+.ft__wave { position: absolute; left: 0; top: 0; z-index: 1; width: 100%; height: clamp(60px, 9vw, 120px); display: block; pointer-events: none; }
+.ft__wfill { fill: var(--ft-prev); }
+.ft__wline { fill: none; stroke: var(--green); stroke-width: 7px; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.ft > .sparks { z-index: 0; }
+
+/* ---------------- стайка маленьких бабочек ---------------- */
+.ft__flock { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.ft__s {
+  position: absolute; left: var(--x); top: var(--y); width: var(--s); color: var(--gl); opacity: .85;
+  animation: ftDrift var(--d) ease-in-out infinite alternate var(--dl), ftFlap .5s ease-in-out infinite alternate;
+  filter: drop-shadow(0 4px 8px hsla(var(--h), 100%, 60%, .3));
+}
+@keyframes ftDrift { 0% { translate: 0 0; rotate: -10deg; } 50% { translate: 34px -28px; rotate: 12deg; } 100% { translate: -16px -56px; rotate: -6deg; } }
+@keyframes ftFlap  { to { transform: scaleX(.45); } }
+
+/* ---------------- главный блок ---------------- */
+.ft__main { position: relative; z-index: 2; max-width: 720px; margin: 0 auto; }
+
+.ft__hero {
+  position: relative; display: block; margin: 0 auto; padding: 0; border: 0; background: none;
+  width: clamp(200px, 46vw, 340px); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  animation: ftFloat 6s ease-in-out infinite alternate;
+}
+.ft__hero::before {                                     /* мягкое свечение за бабочкой */
+  content: ""; position: absolute; inset: -20%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(circle, hsla(var(--h), 100%, 78%, .6), transparent 66%);
+  filter: blur(26px); animation: ftBreath 5s ease-in-out infinite alternate;
+}
+@keyframes ftFloat  { to { translate: 0 -14px; } }
+@keyframes ftBreath { to { scale: 1.12; opacity: .75; } }
+.ft__bf {
+  display: block; width: 100%; overflow: visible;
+  filter: drop-shadow(0 22px 34px hsla(var(--h), 100%, 58%, .45));
+  translate: calc(var(--px, 0) * 26px) calc(var(--py, 0) * 16px);
+  transition: translate .5s var(--ease);
+}
+.ft__bf .wl, .ft__bf .wr { transform-box: view-box; transform-origin: 16px 16px; animation: ftWing 2.6s ease-in-out infinite; }
+@keyframes ftWing { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.76); } }
+.ft__hero:hover .wl, .ft__hero:hover .wr { animation-duration: .7s; }       /* трепещет, когда наводишь */
+.ft__hero.is-pop .ft__bf { animation: ftPop .6s var(--ease); }
+@keyframes ftPop { 0% { scale: 1; } 35% { scale: 1.14; rotate: -5deg; } 100% { scale: 1; rotate: 0deg; } }
+
+.ft__tag {
+  margin: var(--hgap, 40px) 0 0;
+  font: 300 clamp(22px, 4.6vw, 40px)/1.15 var(--serif); letter-spacing: .04em; color: var(--ink);
+}
+.ft__tag em { font-style: normal; font-weight: 600; color: var(--text); }
+
+.ft__nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; margin-top: var(--gap, 32px); }
+.ft__nav a {
+  position: relative; padding: 6px 0; text-decoration: none; color: var(--ink);
+  font: 500 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase;
+}
+.ft__nav a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--gl), var(--pk)); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease);
+}
+.ft__nav a:hover::after { transform: scaleX(1); }
+
+.ft__soc { display: flex; justify-content: center; gap: 12px; margin-top: var(--gap, 32px); }
+.ft__soc a {
+  width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+  border: 1.5px solid var(--gl); color: var(--ink); background: hsla(var(--h), 100%, 95%, .75);
+  box-shadow: 0 8px 22px -10px var(--glow); transition: transform .3s var(--ease), background .3s, box-shadow .3s;
+}
+:root[data-theme="dark"] .ft__soc a { background: hsla(var(--h), 60%, 40%, .25); }
+.ft__soc a:hover { transform: translateY(-5px); background: hsl(var(--h) 100% 88%); box-shadow: 0 0 0 6px hsla(var(--h), 100%, 72%, .18), 0 14px 28px -10px var(--glow); }
+.ft__soc svg { width: 20px; height: 20px; }
+
+/* ---------------- нижняя строка ---------------- */
+.ft__bottom {
+  transform: translateY(-10px);
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 24px;
+  max-width: 1240px; margin: 24px auto 0; padding-top: 1px; padding-bottom: 10px;
+  font: 500 13px/1 var(--sans); letter-spacing: .06em; color: var(--ink-soft);
+}
+.ft__up {
+  display: inline-flex; align-items: center; gap: 10px; padding: 11px 22px; border-radius: 999px;
+  border: 1.5px solid var(--text); background: transparent; color: var(--ink); cursor: pointer;
+  font: 600 12px/1 var(--sans); letter-spacing: .18em; text-transform: uppercase; transition: background .3s, color .3s, transform .3s;
+}
+.ft__up b { font-weight: 600; transition: transform .3s; }
+.ft__up:hover { background: var(--text); color: var(--white); }
+.ft__up:hover b { transform: translateY(-3px); }
+
+@media (max-width: 760px) {
+  .ft { padding-bottom: 0; }
+  .ft__bottom { justify-content: center; text-align: center; flex-direction: column; }
+  .ft__word { margin-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }   /* чтобы нижняя панель не закрывала подпись */
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft__s, .ft__hero, .ft__hero::before, .ft__bf .wl, .ft__bf .wr, .ft__perch { animation: none; }
+}

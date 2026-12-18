@@ -1,0 +1,457 @@
+/* ==========================================================================
+   mobile.css — адаптив под телефон и планшет (версия 4)
+   Подключается ПОСЛЕ contact.css. Версия для компьютера не меняется:
+   всё внутри @media / @container, кроме блока «ОБЩЕЕ» в начале.
+
+   СИСТЕМА ОТСТУПОВ (все значения кратны 8, каждый следующий = ×2):
+                      телефон   планшет
+     --tight            8         16     мелкий зазор (между кнопками, пунктами)
+     --gap             16         32     зазор между соседними элементами
+     --hgap            24         48     заголовок → содержимое, блок → блок
+     --sec             48         96     начало раздела → заголовок
+                                          и последняя строка → конец раздела
+     --side            24         48     поля слева и справа
+   Хочешь изменить «воздух» на всём сайте — поменяй эти числа в начале файла.
+   ========================================================================== */
+
+@media (max-width: 1199px) {
+  :root { --sec: 96px; --hgap: 48px; --gap: 32px; --tight: 16px; --side: 48px; --wh: 32px; }
+}
+@media (max-width: 760px) {
+  :root { --sec: 48px; --hgap: 24px; --gap: 16px; --tight: 8px; --side: 24px; }
+}
+
+/* секция «Навыки» — контейнер: папки смотрят на ЕЁ ширину,
+   ровно ту же, по которой считает JS (box.clientWidth < 761 = телефон) */
+.game { container: skills / inline-size; }
+
+/* ==========================================================================
+   ОБЩЕЕ (все экраны)
+   ========================================================================== */
+.msgs__grid { grid-template-columns: 1fr; max-width: 760px; margin-inline: auto; }
+.cta .row .btn svg { width: 18px; height: 18px; flex: none; }
+/* папки «Навыки» в тёмной теме — светлее и розовее (все экраны).
+   Насыщенность (52%, 38%, 40%) — чем больше, тем ярче розовый;
+   +16% — светлота папок, 20% и 16% — открытая папка и язычки. */
+:root[data-theme="dark"] .fold {
+  --fb: hsl(var(--h) 52% calc(var(--dk) + 16%));
+  --paper: hsl(var(--h) 38% 20%);
+  --tb: hsl(var(--h) 40% 16%);
+}
+@keyframes foldIn { from { opacity: 0; transform: translateY(-10px); } }
+
+
+/* ==========================================================================
+   1. ТИТУЛЬНИК: телефон + планшет вертикально → всё в столбик
+   ========================================================================== */
+@media (max-width: 1023px), (max-width: 1199px) and (orientation: portrait) {
+  .hero {
+    --hpad: var(--side);
+    height: auto; min-height: 0; clip-path: none;
+    padding: calc(var(--sec) + 32px) var(--side) 0;
+  }
+  .hero::before { animation: none; filter: blur(60px); }
+  .stage { position: static; width: auto; }
+  .hero__text { position: relative; left: auto; top: auto; align-items: stretch; gap: var(--gap); }
+  .hero__name { align-self: flex-start; font-size: clamp(15px, 2.4vw, 22px); letter-spacing: .26em; }
+  .butterfly { width: clamp(28px, 4.4vw, 42px); right: -34px; top: -26px; }
+  .hero__title { font-size: clamp(44px, 13vw, 124px); letter-spacing: .06em; white-space: normal; }
+  .hero__title--outline { display: none; }
+  .hero__sub { font-size: clamp(18px, 3vw, 30px); letter-spacing: .04em; margin-top: 0; }
+
+  .hero__nav { flex-direction: row; flex-wrap: wrap; gap: var(--tight); margin: 0; }
+  .pill, .pill--2, .pill--3 {
+    flex: 1 1 200px; width: auto; margin-left: 0;
+    height: clamp(52px, 7vw, 64px); font-size: clamp(15px, 2.2vw, 18px);
+  }
+  :root:not([data-theme="dark"]) .pill { background: rgba(255, 255, 255, .45); }
+
+  .hero__photo {
+    position: relative; right: auto; bottom: auto; translate: none;
+    width: min(calc(100% + var(--hpad)), 640px); height: auto; aspect-ratio: 48 / 49;
+    margin: var(--hgap) calc(var(--hpad) * -1) 0 auto;
+  }
+
+  /* цветы */
+  .flower--bl { display: block; width: clamp(150px, 46vw, 360px); left: -20vw; top: 30%; transform: rotate(-8deg); }
+  .flower--extra2 { width: clamp(80px, 24vw, 200px); left: 68%; top: -2%; transform: rotate(-20deg); }
+  .flower--extra3 { width: clamp(80px, 22vw, 190px); left: 4%; top: 84%; transform: rotate(15deg); }
+  .petal--4 { width: clamp(36px, 11vw, 90px); left: 64%; top: 14%; }
+  .petal--5 { width: clamp(36px, 11vw, 90px); left: 10%; top: 64%; }
+  .flower-fx { width: clamp(150px, 24vw, 260px); left: auto; right: -6vw; top: -3vw; }
+  .flower--br { width: clamp(110px, 18vw, 200px); right: -4vw; top: auto; bottom: -3vw; }
+}
+@media (max-width: 560px) {
+  .hero__nav { flex-direction: column; }
+  .pill, .pill--2, .pill--3 { flex: none; width: 100%; }
+}
+
+
+/* ==========================================================================
+   2. ТЕЛЕФОН + ПЛАНШЕТ: отступы разделов по общей системе
+      (раздел = --sec сверху и снизу; заголовок → содержимое = --hgap)
+   ========================================================================== */
+@media (max-width: 1199px) {
+  /* волна растягивается ровно на высоту своей полосы: белая заливка закрывает низ фото */
+  .wave svg { display: block; width: 100%; height: 100%; }
+
+  /* обо мне */
+  .about { padding: var(--sec) 0 calc(var(--sec) + var(--wh)); }   /* + высота волны, которая закрывает низ */
+  .about__wrap { padding: 0 var(--side); gap: var(--hgap); }
+  .about__lead { margin-top: var(--gap); }
+  .stats { margin-top: var(--hgap); gap: var(--tight); }
+
+  /* кейсы */
+  .cases { padding: var(--sec) var(--side) calc(var(--sec) + var(--wh)); }
+  .cases__head { margin-bottom: var(--hgap); gap: var(--gap); }
+  .cases__lead { margin-top: var(--tight); }
+  .deck[data-mode="grid"] { gap: var(--gap); }
+
+  /* процесс */
+  .process { padding: var(--sec) var(--side); }
+  .process h2 { margin-bottom: 0; }
+  .steps { margin-top: var(--hgap); }
+  .steps .step { padding: var(--hgap) 0; }
+
+  /* напиши прямо здесь */
+  .msgs { padding: var(--sec) var(--side); }
+  .msgs__grid { margin-top: var(--hgap); }
+  .mform { padding: var(--gap); gap: var(--gap); }
+
+  /* финал */
+  /* «Давай создадим красивое» чуть выше: сверху меньше на --tight, снизу больше на столько же.
+     Хочешь выше — замени --tight на --gap; хочешь вернуть как было — оба значения просто var(--sec) */
+  .cta { padding-block: calc(var(--sec) - var(--tight)) calc(var(--sec) + var(--tight)); }
+  .cta .row { margin-top: var(--hgap); gap: var(--tight); padding: 0 var(--side); }
+  footer.f { padding: var(--hgap) var(--side); }
+}
+
+@media (min-width: 761px) and (max-width: 1199px) {
+  .stat span { font-size: 14px; }
+  .face--back p { font-size: 15px; }
+  .cta .row .btn { padding: 16px 28px; font-size: 15px; }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .about__wrap {
+    --ph: calc(min(70vw, 460px) / .74);
+    grid-template-columns: 1fr; justify-items: center;
+  }
+  .about__body { width: 100%; max-width: 680px; margin-inline: auto; text-align: left; }
+  .about__lead { font-size: 18px; }
+}
+
+
+/* ==========================================================================
+   3. ТЕЛЕФОН (до 760px)
+   ========================================================================== */
+@media (max-width: 760px) {
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  /* волны: на телефоне оставлены только у раздела «Обо мне» (сверху и снизу) */
+  .wave { display: none; }
+  .wave--a, .about + .wave { display: block; }
+
+  /* верхнее меню: прокручивается и не залезает под кнопку темы */
+  .topnav {
+    left: 10px; right: 66px; max-width: none;
+    transform: translateY(-160%);
+    gap: 2px; padding: 5px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .topnav::-webkit-scrollbar { display: none; }
+  .topnav.is-open, .topnav:focus-within { transform: none; }
+  .topnav a { flex: none; padding: 10px 12px; font-size: 10px; letter-spacing: .08em; }
+
+  /* обо мне */
+  .about__wrap { --ph: calc(min(84vw, 380px) / .74); grid-template-columns: 1fr; justify-items: center; }
+  .about__body { width: 100%; text-align: left; }
+  .about__title { font-size: clamp(34px, 10.5vw, 52px); }
+  .about__lead { font-size: 16px; line-height: 1.6; }
+  .stat b { font-size: 40px; }
+  .stat span { font-size: 12.5px; }
+
+  /* кейсы: волны под ними на телефоне нет → низ без добавки */
+  .cases { padding-bottom: var(--sec); }
+  .cases__lead { font-size: 13px; letter-spacing: .16em; }
+  .case { height: 330px; }
+  .face { animation: none; }
+  .face--back p { font-size: 15px; }
+  .case__label { font-size: 15px; }
+
+  /* процесс */
+  .steps { padding-left: 28px; }
+  .steps .step::before { left: -35px; top: calc(var(--hgap) + 20px); }
+  .steps .step b { font-size: 72px; }
+  .steps .step p { font-size: 16px; }
+
+  /* напиши прямо здесь */
+  .msgs h2 { font-size: clamp(34px, 10.5vw, 48px); }
+  .mform { border-radius: 24px; }
+  .mform input, .mform textarea, .cw__in input { font-size: 16px; }
+  .mform .btn { width: 100%; justify-content: center; }
+
+  /* чат-виджет */
+  .cw { right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .cw__fab { width: 60px; height: 60px; }
+  .cw__phone { bottom: 74px; height: min(480px, calc(100svh - 120px)); }
+
+  /* финал: 3 кнопки */
+  .cta h2 { font-size: clamp(40px, 13vw, 64px); }
+  .cta .row .btn { padding: 14px 20px; font-size: 13px; }
+
+  /* 3D-режим */
+  .pstage { padding: 16px; }
+  .glwrap { height: min(560px, calc(100svh - 230px)); min-height: 320px; }
+  .ex h3 { font-size: 44px; }
+  .ex dd { font-size: 16px; }
+}
+@media (max-width: 480px) {
+  .node span { font-size: 12px; letter-spacing: .04em; }
+}
+
+
+/* ==========================================================================
+   4. КОНТАКТЫ · ТЕЛЕФОН-ЗВОНОК
+   «Узкий» режим = телефон и планшет вертикально (так же считает contact.js).
+   Сверху до заголовка = --sec, снизу от текста до конца = --hgap (в 2 раза меньше).
+   ========================================================================== */
+@media (max-width: 760px),
+       (min-width: 761px) and (max-width: 1199px) and (max-aspect-ratio: 23/20),
+       (min-width: 761px) and (max-width: 819px) {
+  .ph:not(.is-answered) .ph__ad * { pointer-events: none !important; }
+  .ph__top { top: var(--sec); }
+  .ph__ad { top: auto; bottom: var(--hgap); transform: none; }
+  .ph__ad p:empty { display: none; }
+  .ph__hint {
+    width: max-content; max-width: calc(100vw - 32px);
+    white-space: normal; text-align: center;
+    line-height: 1.3; letter-spacing: .1em; bottom: var(--hgap);
+  }
+}
+
+/* телефон: пока звонит — короче, после ответа — подрастает под текст */
+@media (max-width: 760px) {
+  .ph { --sh: 137vw; }
+  .ph.is-answered { --sh: 186vw; }
+  .ph__hint { padding: 12px 20px; font-size: 11px; }
+.ph__ad { 
+    left: 34%; 
+    right: var(--side); 
+    top: 38%; /* <--- ПОДНИМАЕТ БЛОК ВЫШЕ (можешь попробовать 35% или 45%) */
+    bottom: auto; /* <--- ОТКЛЮЧАЕМ ПРИЖАТИЕ К НИЗУ */
+    transform: none;
+  }
+  .ph__ad h2 { font-size: clamp(32px, 9.5vw, 44px); }
+  .ph__ad p { font-size: clamp(13px, 3.6vw, 16px); line-height: 1.5; margin-top: var(--tight); max-width: none; }
+  .ph__links { gap: var(--tight); margin-top: var(--gap); }
+  .ph__links .btn {
+    width: 100%; justify-content: center; text-align: center;
+    padding: 11px 14px; font-size: 12.5px;
+    white-space: normal; overflow-wrap: anywhere;
+  }
+  .ph__bye { margin-top: var(--gap); }
+}
+
+/* планшет вертикально: телефон крупнее, текст под ним крупнее */
+@media (min-width: 761px) and (max-width: 1199px) and (max-aspect-ratio: 23/20),
+       (min-width: 761px) and (max-width: 819px) {
+  .ph { --sh: calc(120vw + 24px); }
+  .ph.is-answered { --sh: calc(120vw + 24px); }
+  .ph__hint { padding: 14px 26px; font-size: clamp(13px, 1.8vw, 16px); }
+  /* поднять текст «Я на связи»: увеличь 8vw (больше = выше, 0 = прижат к низу) */
+  .ph__ad { left: 33%; right: var(--side); bottom: calc(var(--hgap) + 8vw); }
+  .ph__ad h2 { font-size: clamp(52px, 11vw, 120px); }
+  .ph__ad p { font-size: clamp(18px, 3vw, 32px); line-height: 1.5; margin-top: var(--gap); max-width: none; }
+  .ph__links { gap: var(--tight); margin-top: var(--hgap); }
+  .ph__links .btn {
+    width: auto; padding: clamp(14px, 2.2vw, 22px) clamp(24px, 3.6vw, 38px);
+    font-size: clamp(15px, 2.4vw, 26px);
+  }
+  .ph__links .btn svg { width: clamp(18px, 2.6vw, 28px); height: clamp(18px, 2.6vw, 28px); }
+  .ph__bye { margin-top: var(--gap); }
+  .ph__bye b { font-size: clamp(12px, 1.7vw, 17px) !important; }
+}
+
+/* планшет горизонтально: стандартная раскладка, чуть компактнее */
+@media (min-width: 821px) and (max-width: 1199px) and (min-aspect-ratio: 23/20) {
+  .ph__ad h2 { font-size: clamp(44px, 6vw, 72px); }
+  .ph__links { gap: var(--tight); }
+  .ph__links .btn { padding: 13px 20px; }
+}
+
+
+/* ==========================================================================
+   5. НАВЫКИ · ТЕЛЕФОН И ПЛАНШЕТ (до 1199px): вертикальные папки-разделители
+   ========================================================================== */
+@container skills (max-width: 1199px) {
+
+  .folders {
+    --tabh: 46px; --ov: 26px;                 /* высота язычка и «наезд» папок */
+    height: auto; overflow: visible;
+    display: flex; flex-direction: column;
+    padding: 0 0 calc(var(--sec) + var(--wh)); background: transparent;
+  }
+  .folders__hint { display: none; }
+  .folders__ctl { top: var(--hgap); right: var(--side); gap: var(--tight); }
+  .folders__ctl .btn { padding: 12px 22px; font-size: 13px; }
+
+  .fold {
+    position: relative; top: auto; bottom: auto;
+    left: auto !important; width: auto !important;
+    z-index: calc(var(--k) + 1);
+    margin-top: calc(var(--ov) * -1); min-height: 96px;
+    border-radius: 24px 24px 0 0;
+    cursor: pointer;
+    filter: drop-shadow(0 -4px 8px rgba(80, 20, 50, .16));
+    --tabc: var(--fb);
+    transition: background-color .4s;
+  }
+  :root[data-theme="dark"] .fold { filter: drop-shadow(0 -4px 8px rgba(0, 0, 0, .45)); }
+  .fold[data-k="6"] { border-radius: 24px; }
+  .fold.open {
+    --tabc: var(--paper); min-height: 0; cursor: default;
+    padding: var(--hgap) var(--gap) calc(var(--tabh) + var(--ov) + var(--gap));
+  }
+  .fold[data-k="6"].open { padding-bottom: var(--hgap); }
+
+  /* «Навыки»: сверху и снизу до следующей папки одинаково (--hgap).
+     Меняй первое значение в padding — отступ сверху; к нижнему добавлен язычок следующей папки,
+     поэтому он всегда равен --hgap после язычка */
+  .fold--title {
+    margin-top: 0; min-height: 0;
+    padding: var(--hgap) var(--side) calc(var(--tabh) + var(--ov) + var(--hgap));
+  }
+  .fold--title h3 {
+    position: static; margin: 0;
+    writing-mode: horizontal-tb; transform: none;
+    font-size: clamp(40px, 12vw, 56px); letter-spacing: .02em;
+    opacity: 1 !important;
+  }
+  .fold__foot, .fold__rest { display: none; }
+
+  /* язычок с названием; положение чередуется: слева / центр / справа */
+  .fold .bulge {
+    position: absolute; top: auto; right: auto; bottom: 100%;
+    left: var(--tx, 40px); width: 46%; height: var(--tabh);
+    border-radius: 16px 16px 0 0; background: var(--tabc);
+    opacity: 1 !important; pointer-events: auto !important;
+  }
+  .fold[data-k="1"], .fold[data-k="4"] { --tx: 40px; }
+  .fold[data-k="2"], .fold[data-k="5"] { --tx: 27%; }
+  .fold[data-k="3"], .fold[data-k="6"] { --tx: calc(54% - 40px); }
+
+  .bulge::before, .bulge::after { content: ""; position: absolute; top: auto; bottom: 0; width: 18px; height: 18px; }
+  .bulge::before { left: auto; right: 100%; background: radial-gradient(circle at 0 0, transparent 17px, var(--tabc) 18px); }
+  .bulge::after  { left: 100%; right: auto; background: radial-gradient(circle at 100% 0, transparent 17px, var(--tabc) 18px); }
+
+  .tab {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    display: grid; place-items: center;
+    writing-mode: horizontal-tb; transform: none;
+    border-radius: 16px 16px 0 0; box-shadow: none; background: transparent;
+  }
+  .tab:hover, .tab[aria-expanded="true"] { background: transparent !important; }
+  .tab span { font: 600 15px/1 var(--serif); letter-spacing: .1em; color: hsl(var(--h) 40% 18%); }
+  .tab[aria-expanded="true"] span { color: hsl(var(--h) 72% 40%); }
+  :root[data-theme="dark"] .tab span { color: #fff4f8; }
+  :root[data-theme="dark"] .tab[aria-expanded="true"] span { color: var(--text); }
+
+  .fold:not(.open) .fold__page { display: none; }
+  .fold.open .fold__page {
+    position: static; display: block; opacity: 1;
+    animation: foldIn .5s var(--ease);
+  }
+
+  /* фото 848×1264 — целиком, без обрезки */
+  .fold__imgw, .fold.open .fold__imgw {
+    position: relative; opacity: 1;
+    width: min(100%, 290px); height: auto; aspect-ratio: 848 / 1264;
+    margin: 0 auto;
+  }
+  .fold__imgw .fold__img, .fold.open .fold__imgw .fold__img {
+    position: absolute; inset: 0;
+    left: 0 !important; top: 0 !important;
+    width: 100% !important; height: 100% !important; max-width: none !important;
+    object-fit: cover !important; object-position: 50% 50% !important;
+    opacity: 1 !important; visibility: visible !important;   /* в style.css на телефоне фото прячется */
+  }
+  .fold__body, .fold.open .fold__body {
+    position: static; display: block; opacity: 1; transform: none;
+    pointer-events: auto; padding: var(--hgap) 0 0;
+  }
+  .fold__body h3 { font-size: clamp(32px, 9.5vw, 42px); margin-bottom: var(--tight); overflow-wrap: normal; }
+  .fold__body .pips { margin-bottom: var(--gap); }
+  .fold__body p { font-size: 16.5px; line-height: 1.7; margin-bottom: var(--gap); max-width: none; }
+  .fold__body ul { gap: var(--tight); }
+  .fold__body li { width: auto; font-size: 15px; padding: 11px 18px; border-radius: 22px; white-space: normal; }
+}
+
+/* только телефон: под папками волны нет → без добавки */
+@container skills (max-width: 760px) {
+  .folders { padding-bottom: var(--sec); }
+}
+
+/* ПЛАНШЕТ (761–1199): вертикальные папки, внутри как на компьютере:
+   фото 848×1264 слева целиком, текст и «ячейки» со списком справа. */
+@container skills (min-width: 761px) and (max-width: 1199px) {
+  .folders { --tabh: 54px; --ov: 30px; }
+  .folders__ctl .btn { padding: 14px 28px; font-size: 15px; }
+  .fold { min-height: 120px; }
+  .fold--title h3 { font-size: clamp(56px, 8vw, 84px); }
+  .fold .bulge { width: 38%; }
+  .fold[data-k="1"], .fold[data-k="4"] { --tx: 48px; }
+  .fold[data-k="3"], .fold[data-k="6"] { --tx: calc(62% - 48px); }
+  .tab span { font-size: 18px; }
+
+  .fold.open .fold__page {
+    display: grid; grid-template-columns: minmax(220px, 40%) 1fr;
+    gap: var(--hgap); align-items: center;
+  }
+  .fold__imgw, .fold.open .fold__imgw { width: 100%; margin: 0; }
+  .fold__body, .fold.open .fold__body { padding: 0; max-width: none; margin: 0; }
+  .fold__body h3 { font-size: clamp(38px, 5vw, 56px); }
+  .fold__body p { font-size: clamp(17px, 2.1vw, 20px); line-height: 1.7; }
+  .fold__body ul { display: grid; }
+  .fold__body li { font-size: clamp(14.5px, 1.8vw, 16.5px); padding: 12px 22px; }
+}
+
+/* широкие телефоны (521–760): фото слева, текст справа */
+@container skills (min-width: 521px) and (max-width: 760px) {
+  .fold.open .fold__page {
+    display: grid; grid-template-columns: minmax(190px, 38%) 1fr;
+    gap: var(--hgap); align-items: start;
+  }
+  .fold__imgw, .fold.open .fold__imgw { width: 100%; margin: 0; }
+  .fold__body, .fold.open .fold__body { padding-top: var(--tight); }
+}
+
+
+/* ==========================================================================
+   6. НАВЫКИ · ЧИТАЕМОСТЬ (телефон и планшет)
+   ========================================================================== */
+@container skills (max-width: 1199px) {
+  .fold__body h3 { color: hsl(var(--h) 72% 42%); }
+  .fold__body p { color: hsl(var(--h) 35% 15%); }
+  .fold__body li {
+    background: #fff; border: 1px solid hsl(var(--h) 80% 86%);
+    color: hsl(var(--h) 35% 15%); font-weight: 500; box-shadow: none;
+  }
+  .fold.open .fold__imgw {
+    border-radius: 16px;
+    box-shadow: 0 0 0 6px #fff, 0 18px 34px -12px rgba(80, 20, 50, .45);
+  }
+  :root[data-theme="dark"] .fold__body h3 { color: var(--text); }
+  :root[data-theme="dark"] .fold__body p { color: #fff4f8; }
+  :root[data-theme="dark"] .fold__body li {
+    background: hsl(var(--h) 36% 15%); border-color: hsl(var(--h) 40% 30%); color: #fff4f8;
+  }
+  :root[data-theme="dark"] .fold.open .fold__imgw {
+    box-shadow: 0 0 0 6px hsl(var(--h) 38% 24%), 0 18px 34px -12px rgba(0, 0, 0, .6);
+  }
+}
+/* текст «Я на связи» не может подняться выше основания телефона (планшет вертикально) */
+@media (min-width: 761px) and (max-width: 1199px) and (max-aspect-ratio: 23/20),
+       (min-width: 761px) and (max-width: 819px) {
+  .ph__ad { top: calc(43vw + var(--hgap)); display: flex; flex-direction: column; justify-content: flex-end; }
+}
